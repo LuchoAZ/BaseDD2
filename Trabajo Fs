@@ -1,0 +1,142 @@
+// ejercicio1.js
+const fs = require("fs");
+
+function timestamp() {
+  const now = new Date();
+  return now.toISOString().replace("T", " ").split(".")[0];
+}
+
+fs.appendFileSync("log.txt", `[${timestamp()}] - Inicio del programa\n`);
+
+console.log("Simulando tarea...");
+
+let interval = setInterval(() => {
+  fs.appendFileSync("log.txt", `[${timestamp()}] - Ejecutando tarea...\n`);
+}, 1000);
+
+setTimeout(() => {
+  clearInterval(interval);
+  fs.appendFileSync("log.txt", `[${timestamp()}] - Tarea completada\n`);
+  console.log("Tarea completada ✅");
+}, 5000);
+
+// ejercicio2.js
+const fs = require("fs");
+
+const nombre = "Luciano Aguilera";
+const edad = 27;
+const carrera = "Desarrollo de Software";
+const file = "datos.txt";
+
+fs.writeFileSync(file, `Nombre: ${nombre}\nEdad: ${edad}\nCarrera: ${carrera}\n`);
+console.log("Archivo creado ✅");
+
+const contenido = fs.readFileSync(file, "utf8");
+console.log("Contenido leído:\n", contenido);
+
+const fecha = new Date().toISOString().replace("T", " ").split(".")[0];
+fs.appendFileSync(file, `Fecha de modificación: ${fecha}\n`);
+console.log("Fecha agregada ✅");
+
+fs.renameSync(file, "informacion.txt");
+console.log("Archivo renombrado a informacion.txt");
+
+setTimeout(() => {
+  fs.unlinkSync("informacion.txt");
+  console.log("Archivo eliminado después de 10 segundos 🕒");
+}, 10000);
+
+// ejercicio3.js
+const fs = require("fs");
+
+const file = "contactos.json";
+
+if (!fs.existsSync(file)) {
+  fs.writeFileSync(file, JSON.stringify([
+    { nombre: "Juan Pérez", telefono: "123-456-7890", email: "juan@example.com" }
+  ], null, 2));
+}
+
+function agregarContacto(nombre, telefono, email) {
+  const contactos = JSON.parse(fs.readFileSync(file, "utf8"));
+  contactos.push({ nombre, telefono, email });
+  fs.writeFileSync(file, JSON.stringify(contactos, null, 2));
+  console.log(`Contacto agregado: ${nombre}`);
+}
+
+function mostrarContactos() {
+  const contactos = JSON.parse(fs.readFileSync(file, "utf8"));
+  console.log("📜 Lista de contactos:");
+  contactos.forEach(c => console.log(`- ${c.nombre} (${c.telefono}) - ${c.email}`));
+}
+
+function eliminarContacto(nombre) {
+  let contactos = JSON.parse(fs.readFileSync(file, "utf8"));
+  contactos = contactos.filter(c => c.nombre !== nombre);
+  fs.writeFileSync(file, JSON.stringify(contactos, null, 2));
+  console.log(`Contacto eliminado: ${nombre}`);
+}
+
+// Código de prueba
+agregarContacto("Carlos López", "987-654-3210", "carlos@example.com");
+mostrarContactos();
+eliminarContacto("Juan Pérez");
+mostrarContactos();
+
+// contadorPalabras.js
+const fs = require("fs");
+
+const [,, archivo, palabra] = process.argv;
+
+if (!archivo || !palabra) {
+  console.error("Uso: node contadorPalabras.js <archivo> <palabra>");
+  process.exit(1);
+}
+
+if (!fs.existsSync(archivo)) {
+  console.error(`El archivo ${archivo} no existe ❌`);
+  process.exit(1);
+}
+
+const contenido = fs.readFileSync(archivo, "utf8").toLowerCase();
+const contador = contenido.split(new RegExp(`\\b${palabra.toLowerCase()}\\b`, "g")).length - 1;
+
+console.log(`La palabra "${palabra}" aparece ${contador} veces en el archivo "${archivo}".`);
+// copiarArchivo.js
+const fs = require("fs");
+
+const [,, origen, destino] = process.argv;
+
+if (!origen || !destino) {
+  console.error("Uso: node copiarArchivo.js <origen> <destino>");
+  process.exit(1);
+}
+
+if (!fs.existsSync(origen)) {
+  console.error(`El archivo ${origen} no existe ❌`);
+  process.exit(1);
+}
+
+fs.copyFileSync(origen, destino);
+console.log(`Archivo copiado de "${origen}" a "${destino}" ✅`);
+
+// ejercicio6.js
+const fs = require("fs");
+
+const dir = "logs";
+const file = `${dir}/app.log`;
+
+if (!fs.existsSync(dir)) fs.mkdirSync(dir);
+
+const fecha = new Date().toISOString().replace("T", " ").split(".")[0];
+fs.appendFileSync(file, `[${fecha}] - Ejecución exitosa\n`);
+console.log("Ejecución registrada ✅");
+
+function mostrarUltimasEjecuciones() {
+  const lineas = fs.readFileSync(file, "utf8").trim().split("\n");
+  const ultimas = lineas.slice(-5);
+  console.log("\n🕒 Últimas 5 ejecuciones:");
+  ultimas.forEach(l => console.log(l));
+}
+
+mostrarUltimasEjecuciones();
